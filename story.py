@@ -2,6 +2,8 @@ from config import *
 
 class StoryMode:
     def __init__(self, txt):
+        
+
         self.txt = txt
         self.lines = []
 
@@ -26,18 +28,40 @@ class StoryMode:
         with open(self.txt, "r", encoding="utf-8") as file:
             for line in file:
                 if line:
-                    name_pattern = re.compile(r"^\[(.*?),\s*(.*?),\s*(.*?),(.*?)\]\s*`(.*)`\s(.*)$")
-                    match = name_pattern.match(line)
+                    pattern = re.compile(r"^\[(.*?),\s*(.*?),\s*(.*?),\s*(.*?)\]\s*`(.*)`\s*(.*)$")
+                    match = pattern.match(line)
                     if match:
-                        display_name, expression, type, dialogue, others = match.groups()
-                        self.lines.append([display_name, expression, type, dialogue])
-                        # print("name: ", display_name)
-                        # print("expression: ", expression)
-                        # print("type: ", type)
-                        # print("dialogue: ", dialogue)
+                        display_name, expression, type, position, dialogue, others = match.groups()
+                        others = "NONE" if not others else self.process_others(others)
+                        self.lines.append([display_name, expression, type, position, dialogue, others])
+
                     else:
                         print("COMMAND:", line.strip())
-                    
+        
+
+    def process_others(self, other_characters):
+        if other_characters=="NONE":
+            return
+        character_details = other_characters.split(";")
+
+        for i, char in enumerate(character_details):
+            character_details[i] = char.replace(" ", "").replace("[", "").replace("]", "")
+        return character_details
+
+    def show_others(self, character_details):
+        if character_details == "NONE":
+            return
+        for char in character_details:
+            display_name, expression, sprite, position = char.split(",") 
+            self.show_character(sprite, expression, position)
+
+    def process_position(self, position):
+        if position == "RIGHT":
+            return self.dialogue_box_rect.x, SCREEN_HEIGHT-50
+        elif position == "LEFT":
+            return self.dialogue_box_rect.x + 1000, SCREEN_HEIGHT-50
+        else:
+            return SCREEN_WIDTH/2-50, SCREEN_HEIGHT-50
 
     def delay(self):
             if not self.can_click:
@@ -66,19 +90,22 @@ class StoryMode:
         dialogue = font.render(line, True, MAIN_FONT_COLOR, wraplength=int(self.dialogue_box_rect.right-200))
         screen.blit(dialogue, (self.dialogue_box_rect.x + 50, self.dialogue_box_rect.y + 60))
 
-    def show_character(self, sprite, expression):
+    def show_character(self, sprite, expression, position):
+        x, y = self.process_position(position)
         character = pygame.transform.scale(pygame.image.load(join("VN_sprites", sprite, expression+".png")).convert_alpha(), (900,1200))
-        character_rect = character.get_frect(center=(self.dialogue_box_rect.x, self.dialogue_box_rect.y+100))
+        character_rect = character.get_frect(center=(x, y))
 
         screen.blit(character, character_rect)
 
     def play(self):
+        screen.fill('pink')
         self.controls()
 
         line_info = self.lines[self.script_idx]
-        name, expression, sprite, dialogue = line_info
+        name, expression, sprite, position, dialogue, other_characters = line_info
 
-        self.show_character(sprite, expression)
+        self.show_others(other_characters)
+        self.show_character(sprite, expression, position)
         self.show_dialogue(dialogue)
         self.show_name(name)
         
