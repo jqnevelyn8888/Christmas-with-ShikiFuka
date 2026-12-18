@@ -1,3 +1,5 @@
-[Senti] `one line`
-[Other] `two lines`
-[Senti] `three lines`
+[Senti, angry_talk, Senti, RIGHT]  `HUH? What do you mean you don't have another christmas outfit?` [Crazy woman, happy_talk, Crazy_Woman, (LEFT)]
+[Crazy woman, happy_talk, Crazy_Woman, LEFT]  `Yup! We don't have any left!` [Senti, angry, Senti, (RIGHT)]
+[Senti, agitated_talk, Senti, CENTER] `What nonsense are you talking about?! I see perfectly good ones right over there!`
+[Crazy woman, thinking, Crazy_Woman, CENTER]  `Those aren't the best for Miss Fu Hua. Those aren't pretty enough!`
+[Senti, puzzled, Senti, CENTER]  `???`

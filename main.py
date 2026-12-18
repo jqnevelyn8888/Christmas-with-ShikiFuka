@@ -5,6 +5,11 @@ from shooter import shooter
 from story import StoryMode
 
 game_start = False
+
+collect_hats_start = False
+shooter_start = False
+story_start = False
+
 all_sprites = pygame.sprite.Group()
 
 player = Player(all_sprites)
@@ -33,15 +38,16 @@ while running:
 
     # G A M E
     if game_start:
-        all_sprites.update(dt)
+        # all_sprites.update(dt)
 
-        VN.process()
+        
+        VN.play()
         
         # if not player.shooting_mode: 
         #     shooter(player, dt)
             
         # collect_hats(screen, player)
-        all_sprites.draw(screen)
+        # all_sprites.draw(screen)
 
     # display the drawings
     pygame.display.update()

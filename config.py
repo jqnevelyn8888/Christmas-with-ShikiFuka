@@ -147,8 +147,17 @@ SCREEN_WIDTH = 1280
 SCREEN_HEIGHT = 720
 SCREEN_CAPTION = "Christmas With Senti & Fu Hua"
 
+# VN
+DIALOGUE_NAME_SIZE = 35
+DIALOGUE_TEXT_SIZE = 25
+
+MAIN_FONT = join('resources', 'HelloLori.ttf')
+
+# colors
+MAIN_FONT_COLOR = (95, 61, 61)
+WHITE = (255, 255, 255)
 # screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.RESIZABLE | pygame.SCALED)
-screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.RESIZABLE | pygame.SCALED)
 clock = pygame.time.Clock()
 running = True
 
