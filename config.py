@@ -1,7 +1,10 @@
 import pygame
 import random
 import re
+import os
 from os.path import join
+
+
 
 class Player(pygame.sprite.Sprite):
     def __init__(self, groups):
@@ -96,8 +99,6 @@ class Player(pygame.sprite.Sprite):
             self.bullet_timer()
             
 
-
-
 senti_stand_L = pygame.transform.smoothscale_by(pygame.image.load(join('sprites', 'senti_stand_L.png')), 0.50)
 senti_walk_L = pygame.transform.smoothscale_by(pygame.image.load(join('sprites', 'senti_walk_L.png')), 0.50)
 senti_run_L = pygame.transform.smoothscale_by(pygame.image.load(join('sprites', 'senti_run_L.png')), 0.50)
@@ -140,6 +141,8 @@ class SantaHats(pygame.sprite.Sprite):
 santa_hat = pygame.image.load(join('sprites', 'santa_hat.png'))
 
 # set up
+os.environ["SDL_RENDER_SCALE_QUALITY"] = "linear"
+
 pygame.init()
 
 # unchanging vars
@@ -153,11 +156,18 @@ DIALOGUE_TEXT_SIZE = 25
 
 MAIN_FONT = join('resources', 'HelloLori.ttf')
 
+# cursor
+cursor_img = pygame.transform.scale(pygame.image.load(join("main_sprites", "cursor.png")), (32,32))
+hotspot = (0,0)
+custom_cursor = pygame.cursors.Cursor(hotspot, cursor_img)
+pygame.mouse.set_cursor(custom_cursor)
+
 # colors
 MAIN_FONT_COLOR = (95, 61, 61)
 WHITE = (255, 255, 255)
 # screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.RESIZABLE | pygame.SCALED)
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.RESIZABLE | pygame.SCALED)
+
 clock = pygame.time.Clock()
 running = True
 

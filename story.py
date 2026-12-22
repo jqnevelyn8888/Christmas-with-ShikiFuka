@@ -1,8 +1,9 @@
 from config import *
+import re
 
 class StoryMode:
     def __init__(self, txt):
-        
+        self.sprite_cache = {}
 
         self.txt = txt
         self.lines = []
@@ -15,8 +16,13 @@ class StoryMode:
 
         self.load_resources()
         self.process()
+        self.preload_sprites()
 
     def load_resources(self):
+        self.name_font = pygame.font.Font(MAIN_FONT, DIALOGUE_NAME_SIZE)
+        self.text_font = pygame.font.Font(MAIN_FONT, DIALOGUE_TEXT_SIZE)
+
+
         self.dialogue_box = pygame.transform.scale_by(pygame.image.load(join('VN_sprites', 'dialogue_box.png')).convert_alpha(), 0.8)
         self.dialogue_box_rect = self.dialogue_box.get_frect(center=(SCREEN_WIDTH/2, SCREEN_HEIGHT-120))
 
@@ -37,6 +43,20 @@ class StoryMode:
 
                     else:
                         print("COMMAND:", line.strip())
+
+    def get_sprite(self, sprite, expression):
+        key = (sprite, expression)
+        if key not in self.sprite_cache:
+            self.sprite_cache[key] = pygame.transform.smoothscale(pygame.image.load(join("VN_sprites", sprite, expression+".png")).convert_alpha(), (900,1200))
+        return self.sprite_cache[key]
+
+    def preload_sprites(self):
+        for display_name, expression, type, position, dialogue, others in self.lines:
+            self.get_sprite(type, expression)
+            if others!="NONE":
+                for char in others:
+                    _, exp, spr, _ = char.split(",")
+                    self.get_sprite(spr,exp)
         
 
     def process_others(self, other_characters):
@@ -77,8 +97,7 @@ class StoryMode:
         self.delay()
 
     def show_name(self, name):
-        font = pygame.font.Font(MAIN_FONT, DIALOGUE_NAME_SIZE)
-        display_name = font.render(name, True, WHITE)
+        display_name = self.name_font.render(name, True, WHITE)
         
         screen.blit(self.name_box, self.name_box_rect)
         screen.blit(display_name, (self.name_box_rect.x+30, self.name_box_rect.y+20))
@@ -86,20 +105,22 @@ class StoryMode:
     def show_dialogue(self, line):
         screen.blit(self.dialogue_box, self.dialogue_box_rect)
 
-        font = pygame.font.Font(MAIN_FONT, DIALOGUE_TEXT_SIZE)
-        dialogue = font.render(line, True, MAIN_FONT_COLOR, wraplength=int(self.dialogue_box_rect.right-200))
+        dialogue = self.text_font.render(line, True, MAIN_FONT_COLOR, wraplength=int(self.dialogue_box_rect.right-200))
         screen.blit(dialogue, (self.dialogue_box_rect.x + 50, self.dialogue_box_rect.y + 60))
 
     def show_character(self, sprite, expression, position):
         x, y = self.process_position(position)
-        character = pygame.transform.scale(pygame.image.load(join("VN_sprites", sprite, expression+".png")).convert_alpha(), (900,1200))
-        character_rect = character.get_frect(center=(x, y))
+        character = self.get_sprite(sprite, expression)
+        screen.blit(character, character.get_frect(center=(x, y)))
 
-        screen.blit(character, character_rect)
-
-    def play(self):
+    def show(self):
+        
+        
         screen.fill('pink')
         self.controls()
+
+        if self.script_idx == len(self.lines):
+            return True
 
         line_info = self.lines[self.script_idx]
         name, expression, sprite, position, dialogue, other_characters = line_info
@@ -108,6 +129,8 @@ class StoryMode:
         self.show_character(sprite, expression, position)
         self.show_dialogue(dialogue)
         self.show_name(name)
+
+        
         
         
 
